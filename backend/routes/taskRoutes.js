@@ -6,8 +6,12 @@ import {
   updateTask,
   deleteTask,
 } from '../controllers/taskController.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
+
+// Apply protection middleware to all routes in this router
+router.use(protect);
 
 router.route('/')
   .get(getTasks)

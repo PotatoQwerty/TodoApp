@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import connectDB from './config/db.js';
 import taskRoutes from './routes/taskRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 // Load env variables
 dotenv.config();
@@ -26,6 +27,7 @@ app.get('/api/health', (req, res) => {
 
 // Routes
 app.use('/api/tasks', taskRoutes);
+app.use('/api/users', userRoutes);
 
 // Route not found handling
 app.use((req, res, next) => {
