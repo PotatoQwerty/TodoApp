@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import TaskForm from './components/TaskForm';
 import TaskItem from './components/TaskItem';
+import TaskFilters from './components/TaskFilters';
 
 // Dashboard component
 const Dashboard = () => {
@@ -16,11 +17,20 @@ const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('createdAt-desc');
 
   useEffect(() => {
     const fetchTasks = async () => {
       try {
-        const { data } = await axios.get('/api/tasks');
+        const { data } = await axios.get('/api/tasks', {
+          params: {
+            status: statusFilter,
+            search,
+            sortBy,
+          },
+        });
         setTasks(data);
       } catch (error) {
         console.error('Error fetching tasks', error);
@@ -29,7 +39,7 @@ const Dashboard = () => {
       }
     };
     fetchTasks();
-  }, []);
+  }, [statusFilter, search, sortBy]);
 
   const handleTaskCreated = (newTask) => {
     setTasks((prevTasks) => [newTask, ...prevTasks]);
@@ -84,6 +94,15 @@ const Dashboard = () => {
             onCancel={() => setShowForm(false)}
           />
         )}
+
+        <TaskFilters
+          search={search}
+          onSearchChange={setSearch}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+        />
 
         {loading ? (
           <div className="loader-container">

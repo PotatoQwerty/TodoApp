@@ -1,11 +1,42 @@
 import Task from '../models/Task.js';
 
-// @desc    Get all user tasks
+// @desc    Get user tasks with filtering & sorting
 // @route   GET /api/tasks
 // @access  Private
 export const getTasks = async (req, res) => {
   try {
-    const tasks = await Task.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const { status, search, sortBy } = req.query;
+
+    const filter = { user: req.user._id };
+
+    // Filter by status if specified and not 'all'
+    if (status && status !== 'all') {
+      filter.status = status;
+    }
+
+    // Filter by search keyword (regex search on title or description)
+    if (search && search.trim() !== '') {
+      filter.$or = [
+        { title: { $regex: search.trim(), $options: 'i' } },
+        { description: { $regex: search.trim(), $options: 'i' } },
+      ];
+    }
+
+    // Determine sort ordering
+    let sortOption = { createdAt: -1 }; // Default: Newest first
+    if (sortBy === 'createdAt-asc') {
+      sortOption = { createdAt: 1 };
+    } else if (sortBy === 'dueDate-asc') {
+      sortOption = { dueDate: 1 };
+    } else if (sortBy === 'dueDate-desc') {
+      sortOption = { dueDate: -1 };
+    } else if (sortBy === 'title-asc') {
+      sortOption = { title: 1 };
+    } else if (sortBy === 'title-desc') {
+      sortOption = { title: -1 };
+    }
+
+    const tasks = await Task.find(filter).sort(sortOption);
     res.status(200).json(tasks);
   } catch (error) {
     res.status(500).json({ message: error.message });
