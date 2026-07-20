@@ -8,6 +8,7 @@ import { LogOut, ClipboardList, CheckCircle2, Circle, Clock, Plus } from 'lucide
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import TaskForm from './components/TaskForm';
+import TaskItem from './components/TaskItem';
 
 // Dashboard component
 const Dashboard = () => {
@@ -33,6 +34,16 @@ const Dashboard = () => {
   const handleTaskCreated = (newTask) => {
     setTasks((prevTasks) => [newTask, ...prevTasks]);
     setShowForm(false);
+  };
+
+  const handleTaskUpdated = (updatedTask) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((t) => (t._id === updatedTask._id ? updatedTask : t))
+    );
+  };
+
+  const handleTaskDeleted = (deletedId) => {
+    setTasks((prevTasks) => prevTasks.filter((t) => t._id !== deletedId));
   };
 
   return (
@@ -84,34 +95,17 @@ const Dashboard = () => {
               <div className="no-tasks-card">
                 <CheckCircle2 size={48} className="no-tasks-icon" />
                 <h3>All caught up!</h3>
-                <p>No tasks found. In future steps, you will be able to add tasks here.</p>
+                <p>No tasks found. Click "+ New Task" to create one.</p>
               </div>
             ) : (
               <div className="task-list">
                 {tasks.map((task) => (
-                  <div key={task._id} className={`task-card ${task.status}`}>
-                    <div className="task-card-main">
-                      <div className="task-card-header">
-                        {task.status === 'completed' ? (
-                          <CheckCircle2 className="task-status-icon completed" />
-                        ) : task.status === 'in-progress' ? (
-                          <Clock className="task-status-icon progress" />
-                        ) : (
-                          <Circle className="task-status-icon pending" />
-                        )}
-                        <h3>{task.title}</h3>
-                      </div>
-                      {task.description && <p className="task-desc">{task.description}</p>}
-                    </div>
-                    <div className="task-card-footer">
-                      <span className="task-badge">{task.status}</span>
-                      {task.dueDate && (
-                        <span className="task-date">
-                          Due: {new Date(task.dueDate).toLocaleDateString()}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                  <TaskItem
+                    key={task._id}
+                    task={task}
+                    onTaskUpdated={handleTaskUpdated}
+                    onTaskDeleted={handleTaskDeleted}
+                  />
                 ))}
               </div>
             )}
