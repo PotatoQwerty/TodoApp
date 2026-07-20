@@ -41,6 +41,16 @@ export const createTask = async (req, res) => {
   if (!title) {
     return res.status(400).json({ message: 'Title is required' });
   }
+
+  if (dueDate) {
+    const selectedDate = new Date(dueDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (selectedDate < today) {
+      return res.status(400).json({ message: 'Due date cannot be in the past' });
+    }
+  }
+
   try {
     const task = await Task.create({
       user: req.user._id,
@@ -59,6 +69,16 @@ export const createTask = async (req, res) => {
 // @route   PUT /api/tasks/:id
 // @access  Private
 export const updateTask = async (req, res) => {
+  const { dueDate } = req.body;
+  if (dueDate) {
+    const selectedDate = new Date(dueDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (selectedDate < today) {
+      return res.status(400).json({ message: 'Due date cannot be in the past' });
+    }
+  }
+
   try {
     const task = await Task.findById(req.params.id);
     if (!task) {

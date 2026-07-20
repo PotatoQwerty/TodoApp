@@ -4,15 +4,17 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import { LogOut, ClipboardList, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { LogOut, ClipboardList, CheckCircle2, Circle, Clock, Plus } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import TaskForm from './components/TaskForm';
 
 // Dashboard component
 const Dashboard = () => {
   const { user, logout } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     const fetchTasks = async () => {
@@ -27,6 +29,11 @@ const Dashboard = () => {
     };
     fetchTasks();
   }, []);
+
+  const handleTaskCreated = (newTask) => {
+    setTasks((prevTasks) => [newTask, ...prevTasks]);
+    setShowForm(false);
+  };
 
   return (
     <div className="dashboard-container">
@@ -46,9 +53,26 @@ const Dashboard = () => {
 
       <main className="dashboard-content">
         <header className="content-header">
-          <h1>My Tasks</h1>
-          <p>Review and track your daily priorities</p>
+          <div className="header-title-row">
+            <div>
+              <h1>My Tasks</h1>
+              <p>Review and track your daily priorities</p>
+            </div>
+            <button
+              onClick={() => setShowForm(!showForm)}
+              className="btn-add-task"
+            >
+              <Plus size={16} /> {showForm ? 'Close Form' : 'New Task'}
+            </button>
+          </div>
         </header>
+
+        {showForm && (
+          <TaskForm
+            onTaskCreated={handleTaskCreated}
+            onCancel={() => setShowForm(false)}
+          />
+        )}
 
         {loading ? (
           <div className="loader-container">
